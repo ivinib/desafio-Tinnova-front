@@ -1,0 +1,41 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2>Desafio Tinnova - Login</h2>
+    <p>Insira suas credenciais para acessar o sistema de veículos.</p>
+
+    <!-- Alerta de erro dinâmico -->
+    <div *ngIf="errorMessage" class="alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Usuário</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username" 
+          placeholder="Ex: admin ou user"
+          [class.invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Senha</label>
+        <input 
+          type="password" 
+          id="password" 
+          formControlName="password" 
+          placeholder="Digite sua senha"
+          [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        />
+      </div>
+
+      <button type="submit" [disabled]="loginForm.invalid">Entrar no Sistema</button>
+    </form>
+    
+    <div class="credentials-tip">
+      <small>Dica ADMIN: admin / admin123 | Dica USER: user / user123</small>
+    </div>
+  </div>
+</div>

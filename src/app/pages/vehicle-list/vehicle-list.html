@@ -1,0 +1,95 @@
+<div class="dashboard-container">
+  <header class="main-header">
+    <h1>Painel de Gestão de Veículos</h1>
+    <div class="user-actions">
+      <button *ngIf="authService.isAdmin()" routerLink="/veiculos/novo" class="btn-create">+ Novo Veículo</button>
+      <button (click)="logout()" class="btn-logout">Sair</button>
+    </div>
+  </header>
+
+  <section class="filter-section">
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+      <div class="filter-grid">
+        <div class="form-field">
+          <label>Marca</label>
+          <input type="text" formControlName="brand" placeholder="Ex: Ford" />
+        </div>
+        <div class="form-field">
+          <label>Ano</label>
+          <input type="number" formControlName="year" placeholder="Ex: 2024" />
+        </div>
+        <div class="form-field">
+          <label>Cor</label>
+          <input type="text" formControlName="color" placeholder="Ex: Preto" />
+        </div>
+        <div class="form-field">
+          <label>Preço Mínimo (R$)</label>
+          <input type="number" formControlName="minPrice" placeholder="0.00" />
+        </div>
+        <div class="form-field">
+          <label>Preço Máximo (R$)</label>
+          <input type="number" formControlName="maxPrice" placeholder="150000.00" />
+        </div>
+      </div>
+      <div class="filter-buttons">
+        <button type="submit" class="btn-search">Filtrar</button>
+        <button type="button" (click)="onClearFilters()" class="btn-clear">Limpar Filtros</button>
+      </div>
+    </form>
+  </section>
+
+  <main class="table-section">
+    <table class="vehicle-table">
+      <thead>
+        <tr>
+          <th>Placa</th>
+          <th>Marca</th>
+          <th>Ano</th>
+          <th>Cor</th>
+          <th>Preço (USD)</th>
+          <th>Preço (BRL)</th>
+          <th>Taxa Câmbio</th>
+          <th *ngIf="authService.isAdmin()">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vehicle of vehicles">
+          <td><strong>{{ vehicle.licensePlate }}</strong></td>
+          <td>{{ vehicle.brand }}</td>
+          <td>{{ vehicle.year }}</td>
+          <td>{{ vehicle.color }}</td>
+          <td>${{ vehicle.priceInUSD | number:'1.2-2' }}</td>
+          <td class="price-brl">R$ {{ vehicle.priceInBRL | number:'1.2-2' }}</td>
+          <td class="rate-indicator">x{{ vehicle.currency | number:'1.4-4' }}</td>
+          <td *ngIf="authService.isAdmin()" class="actions-cell">
+            <button [routerLink]="['/veiculos/editar', vehicle.idVehicle]" class="btn-edit">Editar</button>
+            <button (click)="onDelete(vehicle.idVehicle)" class="btn-delete">Deletar</button>
+          </td>
+        </tr>
+        <tr *ngIf="vehicles.length === 0">
+          <td [attr.colspan]="authService.isAdmin() ? 8 : 7" class="empty-row">
+            Nenhum veículo ativo encontrado para os filtros selecionados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination-panel" *ngIf="totalPages > 1">
+      <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 0" class="btn-page">Anterior</button>
+      <span>Página {{ currentPage + 1 }} de {{ totalPages }}</span>
+      <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages - 1" class="btn-page">Próxima</button>
+    </div>
+  </main>
+</div>
+<section class="report-section" *ngIf="brandReports.length > 0">
+    <h3>📈 Resumo de Inventário por Marca</h3>
+    <div class="report-grid">
+      <div class="report-card" *ngFor="let report of brandReports">
+        <div class="report-brand-name">{{ report.brand }}</div>
+        <div class="report-stats">
+          <p>Quantidade: <strong>{{ report.quantityVehicles }}</strong></p>
+          <p>Média de Preço: <strong class="text-success">R$ {{ report.avgPrice | number:'1.2-2' }}</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>

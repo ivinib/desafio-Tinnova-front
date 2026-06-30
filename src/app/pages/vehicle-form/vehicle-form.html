@@ -1,0 +1,92 @@
+<div class="form-container">
+  <div class="form-card">
+    <h2>{{ isEditMode ? '🔧 Editar Cadastro do Veículo' : '🚗 Cadastrar Novo Veículo' }}</h2>
+    <p>Preencha todas as informações obrigatórias. O preço inserido em BRL será convertido de forma automatizada pelo servidor.</p>
+
+    <div *ngIf="errorMessage" class="alert-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="vehicleForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Campo Placa -->
+      <div class="form-group">
+        <label for="licensePlate">Placa do Veículo</label>
+        <input 
+          type="text" 
+          id="licensePlate" 
+          formControlName="licensePlate" 
+          placeholder="Ex: ABC1D23"
+          style="text-transform: uppercase;"
+          [class.invalid]="vehicleForm.get('licensePlate')?.invalid && vehicleForm.get('licensePlate')?.touched"
+        />
+        <div *ngIf="vehicleForm.get('licensePlate')?.invalid && vehicleForm.get('licensePlate')?.touched" class="field-error">
+          A placa deve seguir o padrão Mercosul (ABC1D23) ou o padrão antigo (ABC1234).
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="brand">Marca / Fabricante</label>
+        <input 
+          type="text" 
+          id="brand" 
+          formControlName="brand" 
+          placeholder="Ex: Ford, Chevrolet, Toyota"
+          [class.invalid]="vehicleForm.get('brand')?.invalid && vehicleForm.get('brand')?.touched"
+        />
+        <div *ngIf="vehicleForm.get('brand')?.invalid && vehicleForm.get('brand')?.touched" class="field-error">
+          A marca é obrigatória.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="year">Ano de Fabricação</label>
+        <input 
+          type="number" 
+          id="year" 
+          formControlName="year" 
+          placeholder="Ex: 2024"
+          [class.invalid]="vehicleForm.get('year')?.invalid && vehicleForm.get('year')?.touched"
+        />
+        <div *ngIf="vehicleForm.get('year')?.invalid && vehicleForm.get('year')?.touched" class="field-error">
+          O ano é obrigatório e deve ser maior ou igual a 1900.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="color">Cor Predominante</label>
+        <input 
+          type="text" 
+          id="color" 
+          formControlName="color" 
+          placeholder="Ex: Preto, Branco, Cinza"
+          [class.invalid]="vehicleForm.get('color')?.invalid && vehicleForm.get('color')?.touched"
+        />
+        <div *ngIf="vehicleForm.get('color')?.invalid && vehicleForm.get('color')?.touched" class="field-error">
+          A cor é obrigatória.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Preço Comercial (R$)</label>
+        <input 
+          type="number" 
+          id="price" 
+          formControlName="price" 
+          placeholder="0.00"
+          [class.invalid]="vehicleForm.get('price')?.invalid && vehicleForm.get('price')?.touched"
+        />
+        <div *ngIf="vehicleForm.get('price')?.invalid && vehicleForm.get('price')?.touched" class="field-error">
+          O preço é obrigatório e não pode ser negativo.
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="vehicleForm.invalid" class="btn-save">
+          {{ isEditMode ? 'Atualizar Registro' : 'Salvar Registro' }}
+        </button>
+        <button type="button" routerLink="/veiculos" class="btn-cancel">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
